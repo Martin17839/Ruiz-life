@@ -1,56 +1,252 @@
+
 export default {
- async fetch() {
-  const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>RUIZ LIFE 0.4</title><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+  async fetch(request, env, ctx) {
+    const html = `<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>RUIZ LIFE 0.5</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#91c7e8;font-family:system-ui,Arial;touch-action:none}canvas{display:block}
-#top{position:fixed;z-index:2;top:calc(10px + env(safe-area-inset-top));left:12px;right:12px;display:flex;justify-content:space-between;color:white;text-shadow:0 2px 8px #0009;pointer-events:none;gap:8px}.brand{font-weight:900;letter-spacing:.1em;background:#14251dcc;padding:10px;border-radius:12px}.loc{font-size:10px;font-weight:800;background:#14251dcc;padding:10px;border-radius:20px}
-#objective{position:fixed;z-index:2;top:calc(60px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#14251ddd;color:white;border-radius:18px;padding:8px 12px;font-size:10px;white-space:nowrap}
-#map{position:fixed;z-index:2;right:12px;top:calc(98px + env(safe-area-inset-top));width:100px;height:100px;border:2px solid white;border-radius:50%;background:#14251d}
-#joy{position:fixed;z-index:3;left:18px;bottom:calc(20px + env(safe-area-inset-bottom));width:112px;height:112px;border-radius:50%;border:1px solid #ffffff99;background:#14251d66;display:grid;place-items:center;touch-action:none}#stick{width:47px;height:47px;border-radius:50%;background:#e7efdcdf;border:1px solid white}
-.ctrl{position:fixed;z-index:3;right:18px;width:68px;height:58px;border-radius:18px;border:1px solid white;background:#14251ddd;color:white;font-weight:900}#jump{bottom:calc(20px + env(safe-area-inset-bottom));font-size:25px}#carbtn{bottom:calc(88px + env(safe-area-inset-bottom))}#enter{bottom:calc(156px + env(safe-area-inset-bottom));display:none;background:#e9d8a8;color:#18251d}
-#toast{position:fixed;z-index:5;left:50%;bottom:calc(160px + env(safe-area-inset-bottom));transform:translate(-50%,10px);opacity:0;transition:.2s;background:#14251df2;color:white;padding:10px 14px;border-radius:18px;font-size:11px;text-align:center}#toast.show{opacity:1;transform:translate(-50%,0)}
-#loading{position:fixed;inset:0;z-index:9;background:#14251d;color:white;display:grid;place-items:center;text-align:center;font-weight:900}.spin{width:34px;height:34px;border:3px solid #ffffff44;border-top-color:#e9d8a8;border-radius:50%;animation:r .8s linear infinite;margin:0 auto 14px}@keyframes r{to{transform:rotate(360deg)}}
-</style></head><body><div id="loading"><div><div class="spin"></div>RUIZ LIFE 0.4<br><small>PREPARANDO EL SECTOR...</small></div></div>
-<div id="top"><div class="brand">RUIZ LIFE · 0.4</div><div class="loc">📍 RUIZ, NAYARIT</div></div><div id="objective">Explora el centro · encuentra el auto</div><canvas id="map" width="200" height="200"></canvas><div id="joy"><div id="stick"></div></div><button id="jump" class="ctrl">↑</button><button id="carbtn" class="ctrl">AUTO</button><button id="enter" class="ctrl">ENTRAR</button><div id="toast"></div>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#8fc1df;font-family:system-ui,sans-serif;touch-action:none}
+canvas{display:block;width:100%;height:100%}
+#top{position:fixed;z-index:4;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+.pill{background:#172b27dd;color:white;border:1px solid #ffffff66;border-radius:22px;padding:12px 16px;font-weight:800;letter-spacing:1px;font-size:13px}
+#hint{position:fixed;z-index:4;top:67px;left:50%;transform:translateX(-50%);background:#172b27dd;color:white;border-radius:22px;padding:10px 16px;font-size:13px;font-weight:700;white-space:nowrap}
+#map{position:fixed;z-index:4;right:14px;top:112px;width:112px;height:112px;border:3px solid white;border-radius:50%;background:#4c6847;overflow:hidden;box-shadow:0 3px 12px #0004}
+#map:before,#map:after{content:"";position:absolute;background:#555b57}
+#map:before{width:100%;height:13px;top:48px}
+#map:after{height:100%;width:13px;left:48px}
+#dot{position:absolute;z-index:2;width:8px;height:8px;background:#ffe36b;border-radius:50%;left:52px;top:52px}
+#joy{position:fixed;z-index:5;left:22px;bottom:28px;width:124px;height:124px;border:2px solid #ffffff88;border-radius:50%;background:#14231d66;display:grid;place-items:center}
+#knob{width:48px;height:48px;border-radius:50%;background:#e2e8d8;border:2px solid white;transform:translate(0,0)}
+#buttons{position:fixed;z-index:5;right:18px;bottom:34px;display:flex;flex-direction:column;gap:10px}
+button{border:2px solid white;border-radius:22px;background:#14231df0;color:white;font-weight:900;letter-spacing:.5px;min-width:96px;height:76px;font-size:15px;box-shadow:0 3px 10px #0003;touch-action:none}
+button:active{transform:scale(.96);background:#315747}
+#toast{position:fixed;z-index:8;left:50%;bottom:180px;transform:translateX(-50%);background:#111d;color:white;padding:10px 16px;border-radius:18px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+#loading{position:fixed;inset:0;z-index:10;background:#8fc1df;display:grid;place-items:center;color:#18332e;font-weight:900;font-size:22px}
+@media(min-width:700px){#joy{width:150px;height:150px}button{height:82px;min-width:110px}}
+</style>
+</head>
+<body>
+<div id="loading">RUIZ LIFE · CARGANDO…</div>
+<div id="top"><div class="pill">RUIZ LIFE · 0.5</div><div class="pill">📍 RUIZ, NAYARIT</div></div>
+<div id="hint">Camina hasta el auto y pulsa SUBIR</div>
+<div id="map"><div id="dot"></div></div>
+<div id="joy"><div id="knob"></div></div>
+<div id="buttons"><button id="action">SUBIR</button><button id="jump">↑</button></div>
+<div id="toast"></div>
 <script type="module">
-import * as THREE from "three";
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x91c7e8);scene.fog=new THREE.Fog(0x91c7e8,100,280);
-const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,500);
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xe6f4ff,0x586244,1.8));const sun=new THREE.DirectionalLight(0xffedcf,2);sun.position.set(-35,65,25);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
-const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:1});const grass=mat(0x56834a),road=mat(0x34383a),side=mat(0xbdb9aa),line=mat(0xe8dba5),trunk=mat(0x67452b),leaf=mat(0x245b2d),glass=mat(0x8dbbc8),door=mat(0x563b2b),blue=mat(0x2c5db4),skin=mat(0xc88c68);
-function box(w,h,d,x,y,z,m,p=scene){let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o}
-function cyl(a,b,h,x,y,z,m,p=scene,n=8){let o=new THREE.Mesh(new THREE.CylinderGeometry(a,b,h,n),m);o.position.set(x,y,z);o.castShadow=true;p.add(o);return o}
-let ground=new THREE.Mesh(new THREE.PlaneGeometry(340,340),grass);ground.rotation.x=-Math.PI/2;ground.position.y=-.12;scene.add(ground);
-box(14,.13,300,0,-.02,0,road);box(300,.13,12,0,-.02,-38,road);box(300,.13,10,0,-.02,42,road);for(let z=-145;z<150;z+=12)box(.17,.025,4.8,0,.06,z,line);for(let x of [-9.5,9.5])box(4.5,.12,300,x,-.01,0,side);for(let z of [-44,-32,36,48])box(300,.12,2,0,0,z,side);
-function tree(x,z,s=1){let g=new THREE.Group();g.position.set(x,0,z);scene.add(g);cyl(.2*s,.28*s,2.4*s,0,1.2*s,0,trunk,g);let c=new THREE.Mesh(new THREE.SphereGeometry(1.2*s,10,8),leaf);c.position.y=2.8*s;g.add(c)}
-for(let z=-140;z<=140;z+=18){tree(-14,z,.85);tree(14,z,.9)}
-function house(x,z,c,shop=false){let g=new THREE.Group();g.position.set(x,0,z);scene.add(g);box(9,3.7,8,0,1.85,0,mat(c),g);box(9.3,.35,8.3,0,3.9,0,mat(0x914b38),g);box(1.2,2.3,.14,0,1.15,-4.08,door,g);for(let xx of [-2.5,2.5])box(1.4,1,.13,xx,2.2,-4.1,glass,g);if(shop)box(6,.6,.18,0,3.2,-4.2,mat(0x245b48),g)}
-house(-34,-18,0xd9c69f,true);house(34,-18,0xe0d6c5,true);house(-35,-58,0xd3c9b2,true);house(35,-58,0xc8d4c9,true);house(-22,14,0xc4d3cf);house(22,15,0xd4b28a);house(-22,62,0xe0d8c4);house(22,64,0xc5c9b4);house(-22,-90,0xd9c69f);house(22,-91,0xe4d9c6);
-box(22,.16,15,0,.02,-112,side);for(let p of [[-8,-107],[8,-107],[-8,-117],[8,-117]])tree(p[0],p[1],.55);
-function person(color,x,z){let g=new THREE.Group();let b=new THREE.Mesh(new THREE.CapsuleGeometry(.32,.72,4,8),mat(color));b.position.y=.88;g.add(b);let h=new THREE.Mesh(new THREE.SphereGeometry(.23,10,8),skin);h.position.y=1.62;g.add(h);g.position.set(x,0,z);scene.add(g);return g}
-let player=person(0x2c5db4,0,12);let npcs=[person(0x9c5737,-17,-25),person(0x477a52,18,-53),person(0xb7a14c,-18,55),person(0x755c9b,19,82)];npcs.forEach((n,i)=>n.userData={x:n.position.x,z:n.position.z,p:i*1.6});
-let car=new THREE.Group();box(2.2,.7,4.2,0,.75,0,mat(0xb53e32),car);box(1.6,.7,2,0,1.35,-.15,glass,car);for(let x of [-1,1])for(let z of [-1.3,1.3]){let w=cyl(.4,.4,.2,x,.4,z,mat(0x202326),car,10);w.rotation.z=Math.PI/2}car.position.set(4,0,4);scene.add(car);
-let interior=new THREE.Group();scene.add(interior);interior.visible=false;box(15,.2,15,0,-.05,0,side,interior);for(let z of [-7.5,7.5])box(15,4,.2,0,2,z,mat(0xe5d7bd),interior);for(let x of [-7.5,7.5])box(.2,4,15,x,2,0,mat(0xe5d7bd),interior);box(4,1,.8,-3,.6,-3,mat(0x245b48),interior);
-const shops=[{name:"Abarrotes La Esquina",x:-34,z:-18},{name:"Tienda del Centro",x:34,z:-18},{name:"Taller",x:-35,z:-58},{name:"Cafetería",x:35,z:-58}];
-let keys={};onkeydown=e=>keys[e.key.toLowerCase()]=true;onkeyup=e=>keys[e.key.toLowerCase()]=false;let joy={x:0,y:0},active=false,vy=0,driving=false,inside=false;let j=document.querySelector("#joy"),stick=document.querySelector("#stick");
-function joyMove(e){let r=j.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,m=36,l=Math.hypot(dx,dy),k=Math.min(1,m/(l||1));joy.x=dx*k/m;joy.y=dy*k/m;stick.style.transform="translate("+joy.x*m+"px,"+joy.y*m+"px)"}
-j.onpointerdown=e=>{active=true;j.setPointerCapture(e.pointerId);joyMove(e)};j.onpointermove=e=>{if(active)joyMove(e)};function reset(){active=false;joy={x:0,y:0};stick.style.transform="translate(0,0)"}j.onpointerup=reset;j.onpointercancel=reset;
-document.querySelector("#jump").onpointerdown=()=>{if(!driving&&!inside&&player.position.y<.03)vy=7};
-let toastTimer;function toast(s){let t=document.querySelector("#toast");t.textContent=s;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2300)}
-document.querySelector("#carbtn").onclick=()=>{if(Math.hypot(player.position.x-car.position.x,player.position.z-car.position.z)<5||driving){driving=!driving;toast(driving?"Subiste al auto. Conduce con el joystick.":"Bajaste del auto.");if(!driving){player.position.set(car.position.x+2,0,car.position.z+1)}}else toast("Acércate al auto para subir.")};
-let nearest=null;document.querySelector("#enter").onclick=()=>{if(nearest){inside=!inside;interior.visible=inside;document.querySelector("#objective").textContent=inside?"Interior de "+nearest.name:"Explora el centro · encuentra el auto";if(inside){player.position.set(0,0,0);camera.position.set(0,5,10);toast("Interior de demostración")}else{player.position.set(nearest.x,0,nearest.z-10);toast("Saliste del negocio")}}};
-const map=document.querySelector("#map"),mc=map.getContext("2d");function drawMap(){mc.fillStyle="#426a3e";mc.fillRect(0,0,200,200);mc.fillStyle="#55595a";mc.fillRect(91,0,18,200);mc.fillRect(0,72,200,15);mc.fillRect(0,140,200,14);mc.fillStyle="#d5cbb4";for(let [x,y] of [[45,45],[145,45],[45,108],[145,108],[45,168],[145,168]])mc.fillRect(x,y,13,10);mc.fillStyle="#ffe36b";mc.beginPath();mc.arc(100+player.position.x/150*72,100+player.position.z/150*72,5,0,7);mc.fill()}
-const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.035);let x=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x,z=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+joy.y,l=Math.hypot(x,z);
-if(driving){if(l>.08){x/=Math.max(1,l);z/=Math.max(1,l);car.position.x+=x*14*dt;car.position.z+=z*14*dt;car.rotation.y=Math.atan2(-x,-z)}player.position.copy(car.position)}
-else if(!inside&&l>.08){x/=Math.max(1,l);z/=Math.max(1,l);player.position.x+=x*8*dt;player.position.z+=z*8*dt;player.rotation.y=Math.atan2(-x,-z)}
-if(!driving&&(player.position.y>0||vy>0)){player.position.y+=vy*dt;vy-=18*dt;if(player.position.y<=0){player.position.y=0;vy=0}}
-npcs.forEach(n=>{let p=n.userData.p;n.position.x=n.userData.x+Math.sin(clock.elapsedTime*.45+p)*2.4;n.position.z=n.userData.z+Math.cos(clock.elapsedTime*.38+p)*3});
-nearest=null;let best=999;for(let s of shops){let dist=Math.hypot(player.position.x-s.x,player.position.z-(s.z-7));if(dist<best){best=dist;nearest=s}}document.querySelector("#enter").style.display=best<8&&!inside?"block":"none";
-if(!inside){let target=driving?new THREE.Vector3(car.position.x,5.8,car.position.z+11):new THREE.Vector3(player.position.x,player.position.y+5.2,player.position.z+10.5);camera.position.lerp(target,1-Math.pow(.001,dt));camera.lookAt(driving?car.position.x:player.position.x,driving?1:player.position.y+1.2,driving?car.position.z:player.position.z-1.5)}else{camera.position.lerp(new THREE.Vector3(0,5,10),.08);camera.lookAt(0,1,0)}
-drawMap();renderer.render(scene,camera)}
-animate();addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});document.querySelector("#loading").remove();setTimeout(()=>toast("0.4: minimapa, peatones y vehículo"),500);
-</script></body></html>`;
-  return new Response(html,{headers:{"content-type":"text/html; charset=UTF-8","cache-control":"no-store"}});
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x91c5e5);
+scene.fog=new THREE.Fog(0x91c5e5,100,330);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,600);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xeaf6ff,0x526344,2));
+const sun=new THREE.DirectionalLight(0xfff0cf,2.1);
+sun.position.set(-45,90,35);
+sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024);
+scene.add(sun);
+
+const mat=(c,r=.9)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+const grass=mat(0x668b56),road=mat(0x343a39),line=mat(0xf3e7a4);
+const side=mat(0xc8c1ae),trunk=mat(0x60442b),leaf=mat(0x245b32);
+const roof=mat(0x875448),blue=mat(0x2853a0),skin=mat(0xc58b61);
+const red=mat(0xa74735),glass=mat(0x8bb4bd,.35),tire=mat(0x17191b);
+
+function box(w,h,d,x,y,z,m,parent=scene){
+ const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
+ o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;
+ parent.add(o);return o;
+}
+function cyl(rt,rb,h,x,y,z,m,parent=scene){
+ const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,10),m);
+ o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o;
+}
+
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(420,420),grass);
+floor.rotation.x=-Math.PI/2;floor.position.y=-.08;
+floor.receiveShadow=true;scene.add(floor);
+
+box(14,.14,360,0,0,0,road);
+box(300,.12,9,0,.01,-48,road);
+box(300,.12,9,0,.01,48,road);
+
+for(let z=-170;z<180;z+=12)box(.22,.025,5,0,.09,z,line);
+
+for(let z=-165;z<170;z+=18){
+ for(const x of [-10,10]){
+  box(2,.18,360,x,-.01,0,side);
+  cyl(.22,.32,2.5,x,1.35,z,trunk);
+  const crown=new THREE.Mesh(new THREE.SphereGeometry(1.05,10,8),leaf);
+  crown.position.set(x,3,z);crown.castShadow=true;scene.add(crown);
  }
+}
+
+function house(x,z,color,shop=false){
+ const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ box(shop?8:7,3.2,6,0,1.6,0,mat(color),g);
+ box(shop?8.5:7.5,.35,6.5,0,3.35,0,roof,g);
+ box(1.4,1.7,.12,0,.85,3.06,mat(0x4b3328),g);
+ for(const wx of [-2.2,2.2])box(1.15,1,.12,wx,2,3.07,glass,g);
+ if(shop)box(4,.45,.15,0,2.8,3.15,mat(0xf0e5c8),g);
+}
+
+house(-23,-35,0xc4b18d,true);
+house(23,-35,0xd6c5a7);
+house(-23,28,0xb5c7a5);
+house(23,28,0xd0b18f,true);
+house(-23,90,0xcbbca0);
+house(23,90,0xb9c5ad);
+
+const player=new THREE.Group();scene.add(player);
+cyl(.48,.55,1.45,0,.95,0,blue,player);
+cyl(.36,.36,.62,0,2.02,0,skin,player);
+
+const car=new THREE.Group();scene.add(car);
+box(2.3,.75,4.2,0,.8,0,red,car);
+box(1.75,.8,2,0,1.48,-.15,glass,car);
+for(const x of [-1.18,1.18]){
+ for(const z of [-1.35,1.35]){
+  const w=cyl(.42,.42,.25,x,.45,z,tire,car);
+  w.rotation.z=Math.PI/2;
+ }
+}
+car.position.set(3,0,8);
+car.rotation.y=Math.PI;
+
+let driving=false,joyX=0,joyY=0,keys={},speed=0,carYaw=car.rotation.y;
+const joy=document.querySelector('#joy');
+const knob=document.querySelector('#knob');
+const action=document.querySelector('#action');
+const jump=document.querySelector('#jump');
+const hint=document.querySelector('#hint');
+const toast=document.querySelector('#toast');
+
+function say(t){
+ toast.textContent=t;toast.style.opacity=1;
+ clearTimeout(say.timer);
+ say.timer=setTimeout(()=>toast.style.opacity=0,1500);
+}
+function nearCar(){return player.position.distanceTo(car.position)<4.5}
+
+action.addEventListener('click',()=>{
+ if(!driving){
+  if(nearCar()){
+   driving=true;player.visible=false;
+   action.textContent='BAJAR';
+   hint.textContent='Conduce · usa el joystick';
+   say('Te subiste al vehículo');
+  }else say('Acércate al auto para subir');
+ }else{
+  driving=false;player.visible=true;
+  player.position.set(car.position.x+2,0,car.position.z);
+  action.textContent='SUBIR';
+  hint.textContent='Camina hasta el auto y pulsa SUBIR';
+  say('Te bajaste del vehículo');
+ }
+});
+
+let joyId=null;
+function joyStart(e){
+ e.preventDefault();joyId=e.pointerId;
+ joy.setPointerCapture(joyId);joyMove(e);
+}
+function joyMove(e){
+ if(joyId!==e.pointerId)return;
+ const r=joy.getBoundingClientRect();
+ const cx=r.left+r.width/2,cy=r.top+r.height/2;
+ const dx=e.clientX-cx,dy=e.clientY-cy;
+ const L=Math.hypot(dx,dy),max=r.width*.34;
+ const k=Math.min(1,max/(L||1));
+ joyX=dx*k/max;joyY=dy*k/max;
+ knob.style.transform=\`translate(\${dx*k}px,\${dy*k}px)\`;
+}
+function joyEnd(e){
+ if(joyId!==e.pointerId)return;
+ joyId=null;joyX=joyY=0;
+ knob.style.transform='translate(0,0)';
+}
+joy.addEventListener('pointerdown',joyStart);
+joy.addEventListener('pointermove',joyMove);
+joy.addEventListener('pointerup',joyEnd);
+joy.addEventListener('pointercancel',joyEnd);
+
+addEventListener('keydown',e=>{
+ keys[e.key.toLowerCase()]=true;
+ if(e.key===' ')e.preventDefault();
+});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+
+jump.addEventListener('click',()=>{
+ if(!driving)say('Salto disponible en la siguiente mejora');
+ else say('Acelera con el joystick');
+});
+
+function update(dt){
+ const forward=-(joyY||((keys.w||keys.arrowup)?-1:0)+((keys.s||keys.arrowdown)?1:0));
+ const steer=joyX||((keys.a||keys.arrowleft)?-1:0)+((keys.d||keys.arrowright)?1:0);
+
+ if(driving){
+  speed+=(forward*18-speed*1.7)*dt;
+  speed=THREE.MathUtils.clamp(speed,-7,22);
+  carYaw-=steer*dt*(.9+Math.abs(speed)*.035);
+  car.rotation.y=carYaw;
+  car.position.x+=Math.sin(carYaw)*speed*dt;
+  car.position.z+=Math.cos(carYaw)*speed*dt;
+ }else{
+  const move=new THREE.Vector3(steer,0,-forward);
+  if(move.lengthSq()>0){
+   move.normalize();
+   player.position.x+=move.x*7*dt;
+   player.position.z+=move.z*7*dt;
+   player.rotation.y=Math.atan2(move.x,move.z);
+  }
+  player.position.x=THREE.MathUtils.clamp(player.position.x,-55,55);
+  player.position.z=THREE.MathUtils.clamp(player.position.z,-170,170);
+ }
+}
+
+let last=performance.now();
+function loop(now){
+ const dt=Math.min((now-last)/1000,.04);last=now;
+ update(dt);
+ const target=driving?car:player;
+ const offset=driving?new THREE.Vector3(0,6,-11):new THREE.Vector3(0,5,-9);
+ const behind=offset.clone().applyAxisAngle(new THREE.Vector3(0,1,0),target.rotation.y);
+ const desired=target.position.clone().add(behind);
+ camera.position.lerp(desired,.09);
+ camera.lookAt(target.position.x,target.position.y+1.2,target.position.z+2);
+ renderer.render(scene,camera);
+ requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+addEventListener('resize',()=>{
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
+});
+document.querySelector('#loading').remove();
+</script>
+</body>
+</html>`;
+
+    return new Response(html, {
+      headers: {
+        "content-type": "text/html; charset=UTF-8",
+        "cache-control": "no-store"
+      }
+    });
+  }
 };

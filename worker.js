@@ -2,414 +2,368 @@
 
 
 
+
 export default {
-  async fetch() {
-    const html = `<!DOCTYPE html>
+  async fetch(request, env) {
+    return new Response(`<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>RUIZ LIFE 0.7</title>
+<title>RUIZ LIFE 0.8</title>
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#9bc5df;font-family:Arial,sans-serif;touch-action:none}
+body{margin:0;overflow:hidden;background:#87b8d8;font-family:Arial;color:white}
 canvas{display:block}
-#hud{position:fixed;inset:0;pointer-events:none;color:white}
-.pill{position:absolute;top:14px;padding:12px 15px;background:#172d29ed;border:1px solid white;border-radius:20px;font-weight:bold;font-size:13px}
-#brand{left:12px}#place{right:12px}
-#objective{position:absolute;top:70px;left:50%;transform:translateX(-50%);background:#172d29ed;padding:12px 16px;border-radius:22px;font-weight:bold;font-size:13px;white-space:nowrap}
-#stats{position:absolute;left:12px;top:125px;background:#172d29dd;border-radius:12px;padding:9px;font-size:12px;font-weight:bold;line-height:1.8}
-#map{position:absolute;right:13px;top:125px;width:105px;height:105px;border:3px solid white;border-radius:50%;background:#536c4c}
-#map:before,#map:after{content:"";position:absolute;background:#62645e}
-#map:before{left:45%;width:12%;height:100%}
-#map:after{top:45%;height:12%;width:100%}
-#dot{position:absolute;z-index:2;left:49%;top:49%;width:8px;height:8px;background:#ffe477;border-radius:50%}
-#prompt{display:none;position:absolute;left:50%;bottom:175px;transform:translateX(-50%);background:#172d29ed;border:2px solid white;padding:12px 16px;border-radius:22px;font-weight:bold;white-space:nowrap}
-#joy{position:absolute;left:20px;bottom:28px;width:120px;height:120px;border:2px solid #ffffff99;border-radius:50%;background:#172d2955;pointer-events:auto}
-#stick{position:absolute;left:37px;top:37px;width:42px;height:42px;background:#e9eddf;border:3px solid white;border-radius:50%}
-.controls{position:absolute;right:18px;bottom:28px;display:flex;flex-direction:column;gap:10px;pointer-events:auto}
-button{width:100px;height:65px;border:2px solid white;border-radius:20px;background:#172d29;color:white;font-weight:bold;font-size:14px}
-#toast{display:none;position:absolute;top:115px;left:50%;transform:translateX(-50%);background:white;color:#172d29;padding:12px;border-radius:12px;font-weight:bold}
+#hud{position:absolute;top:10px;left:10px;background:#101923bb;padding:10px 13px;border-radius:12px;font-size:13px;line-height:1.6;pointer-events:none}
+#help{position:absolute;top:10px;right:10px;background:#101923bb;padding:9px;border-radius:10px;font-size:11px;text-align:right;pointer-events:none}
+#joystick{position:absolute;left:25px;bottom:35px;width:125px;height:125px;border-radius:50%;background:#ffffff35;border:2px solid #ffffff70;touch-action:none}
+#stick{position:absolute;width:48px;height:48px;border-radius:50%;background:#ffffffb8;left:36px;top:36px}
+#buttons{position:absolute;right:20px;bottom:28px;display:flex;flex-direction:column;gap:10px}
+button{border:0;border-radius:13px;background:#142b3ee8;color:white;padding:14px 17px;font-weight:bold;font-size:13px;touch-action:manipulation}
+#interact{background:#bd3030}
+#message{position:absolute;top:27%;left:50%;transform:translateX(-50%);background:#111d;color:white;padding:13px 18px;border-radius:12px;display:none;text-align:center;max-width:85%;font-size:14px}
+#cameraHelp{position:absolute;bottom:12px;right:15px;font-size:10px;color:white;background:#0008;padding:6px 9px;border-radius:8px;pointer-events:none}
 </style>
 </head>
 <body>
 <div id="hud">
-<div id="brand" class="pill">RUIZ LIFE · 0.7</div>
-<div id="place" class="pill">📍 RUIZ, NAYARIT</div>
-<div id="objective">Explora el barrio</div>
-<div id="stats">💵 $5,000 MXN<br>❤️ 100% &nbsp; 🍔 100%</div>
-<div id="map"><div id="dot"></div></div>
-<div id="prompt"></div>
-<div id="toast"></div>
-<div id="joy"><div id="stick"></div></div>
-<div class="controls">
-<button id="action">INTERACTUAR</button>
-<button id="run">↑ CORRER</button>
+<b>RUIZ LIFE 0.8</b><br>
+📍 <span id="place">Ruiz</span><br>
+💵 $<span id="money">500</span> MXN<br>
+🍔 Hambre: <span id="food">75</span>%<br>
+❤️ Salud: 100%
 </div>
+<div id="help">Mueve: joystick izquierdo<br>Gira cámara: arrastra lado derecho<br>Zoom: pellizca o rueda</div>
+<div id="joystick"><div id="stick"></div></div>
+<div id="buttons">
+<button id="run">🏃 CORRER</button>
+<button id="interact">INTERACTUAR</button>
 </div>
+<div id="message"></div>
+<div id="cameraHelp">ARRASTRA AQUÍ PARA GIRAR LA CÁMARA</div>
 
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
-const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x9bc5df);
-scene.fog=new THREE.Fog(0x9bc5df,100,330);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x91c5e8);
+scene.fog = new THREE.Fog(0x91c5e8,90,220);
 
-const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,600);
-const renderer=new THREE.WebGLRenderer({antialias:true});
+const camera = new THREE.PerspectiveCamera(65,innerWidth/innerHeight,0.1,500);
+const renderer = new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.shadowMap.enabled=true;
 document.body.appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xeaf5ff,0x59634b,2));
-const sun=new THREE.DirectionalLight(0xffedc7,2.3);
-sun.position.set(-60,100,50);
+scene.add(new THREE.HemisphereLight(0xffffff,0x64745b,2));
+const sun=new THREE.DirectionalLight(0xffffff,2);
+sun.position.set(-40,70,30);
 sun.castShadow=true;
-sun.shadow.mapSize.set(1024,1024);
 scene.add(sun);
 
 const world=new THREE.Group();
-const interior=new THREE.Group();
 scene.add(world);
+
+function mat(color){return new THREE.MeshStandardMaterial({color:color});}
+function cube(parent,x,y,z,w,h,d,color){
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color));
+ m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;
+ parent.add(m);return m;
+}
+function cylinder(parent,x,y,z,r,h,color){
+ const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,12),mat(color));
+ m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m;
+}
+
+// Suelo y calles
+cube(world,0,-0.5,0,220,1,220,0x579b48);
+cube(world,0,0.02,0,15,0.08,190,0x44494d);
+cube(world,0,0.03,0,190,0.08,15,0x44494d);
+
+// Líneas de las calles
+for(let i=-85;i<90;i+=15){
+ cube(world,0,0.08,i,0.25,0.02,5,0xf5e7a1);
+ cube(world,i,0.08,0,5,0.02,0.25,0xf5e7a1);
+}
+
+// Casas
+function house(x,z,color){
+ const g=new THREE.Group();
+ g.position.set(x,0,z);
+ cube(g,0,2,0,11,4,9,color);
+ const roof=cube(g,0,4.5,0,12,1,10,0x9b3830);
+ roof.rotation.z=0;
+ cube(g,0,1.2,4.56,1.6,2.4,0.15,0x56372a);
+ cube(g,-3,2.5,4.62,2,1.5,0.15,0x8fd4e8);
+ cube(g,3,2.5,4.62,2,1.5,0.15,0x8fd4e8);
+ world.add(g);return g;
+}
+house(-25,-25,0xe7d1a5);
+house(-25,-45,0xd5b7a0);
+house(-25,25,0xe5e5d9);
+house(25,35,0xd6c3a0);
+house(45,-35,0xe1d4b8);
+
+// Árboles
+for(let i=0;i<35;i++){
+ const x=(Math.random()-.5)*160;
+ const z=(Math.random()-.5)*160;
+ if(Math.abs(x)<12||Math.abs(z)<12)continue;
+ cylinder(world,x,1,z,0.5,2,0x70452a);
+ const crown=new THREE.Mesh(new THREE.SphereGeometry(2.2,10,8),mat(0x27783b));
+ crown.position.set(x,3,z);crown.castShadow=true;world.add(crown);
+}
+
+// Plaza
+cube(world,0,0.12,35,30,0.2,22,0xc7bda5);
+cylinder(world,0,1,35,2,2,0xb9a47d);
+cylinder(world,0,2.1,35,0.5,0.2,0x77b8cc);
+
+// Casa interactiva
+const targetHouse=new THREE.Group();
+targetHouse.position.set(25,0,-10);
+cube(targetHouse,0,2,0,12,4,10,0xe6d2ae);
+cube(targetHouse,0,4.5,0,13,1,11,0xa52f2f);
+cube(targetHouse,0,1.2,5.05,1.8,2.4,0x593a2b);
+cube(targetHouse,-3,2.5,5.1,2,1.5,0x8bd4e8);
+cube(targetHouse,3,2.5,5.1,2,1.5,0x8bd4e8);
+world.add(targetHouse);
+
+// Tienda
+const shop=new THREE.Group();
+shop.position.set(-25,0,5);
+cube(shop,0,2,0,12,4,10,0xf0d8a4);
+cube(shop,0,4.5,0,13,1,11,0x34844b);
+cube(shop,0,1.5,5.1,5,1.8,0x83d6eb);
+cube(shop,0,3.2,5.2,5,0.6,0xffffff);
+const sign=cube(shop,0,4.2,5.25,6,0.7,0x24643a);
+world.add(shop);
+
+// Personaje, separado del mundo para que siga visible dentro de casa
+const player=new THREE.Group();
+scene.add(player);
+cylinder(player,0,1,0,0.48,1.8,0x2454a3);
+const head=new THREE.Mesh(new THREE.SphereGeometry(0.42,16,12),mat(0xe5b58e));
+head.position.y=2.15;player.add(head);
+cube(player,0,1.55,0.48,0.55,0.3,0.15,0x222222);
+
+const car=new THREE.Group();
+car.position.set(8,0,8);
+cube(car,0,0.8,0,4,1.1,2.2,0xb52d25);
+cube(car,0,1.55,-0.2,2.3,0.8,1.8,0x91c9df);
+for(const x of [-1.4,1.4])for(const z of [-0.8,0.8]){
+ const w=cylinder(car,x,0.35,z,0.45,0.3,0x202020);
+ w.rotation.z=Math.PI/2;
+}
+world.add(car);
+
+// Interior de casa
+const interior=new THREE.Group();
 scene.add(interior);
+cube(interior,0,-0.15,0,16,0.3,14,0xc9a77d);
+cube(interior,0,3,-7,16,6,0.3,0xe7d8c4);
+cube(interior,-8,3,0,0.3,6,14,0xe7d8c4);
+cube(interior,8,3,0,0.3,6,14,0xe7d8c4);
+cube(interior,-5,3,0,0.3,6,14,0xe7d8c4);
+cube(interior,5,3,0,0.3,6,14,0xe7d8c4);
+cube(interior,0,5.9,0,16,0.3,14,0xd8c6ae);
+cube(interior,-2,0.7,-3,4,1.4,1.5,0x496b91);
+cube(interior,2,0.6,2,3,1.2,2,0x6a4932);
+cube(interior,-5,0.6,4,3,1.2,2,0xeeeeee);
+cube(interior,4,0.8,-4,3,1.6,2,0x8b6545);
 interior.visible=false;
 
-function mat(c){return new THREE.MeshStandardMaterial({color:c,roughness:.9})}
-function box(parent,w,h,d,x,y,z,m){
- const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
- o.position.set(x,y,z);
- o.castShadow=true;
- o.receiveShadow=true;
- parent.add(o);
- return o;
-}
-function cylinder(parent,r1,r2,h,x,y,z,m){
- const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,12),m);
- o.position.set(x,y,z);
- o.castShadow=true;
- parent.add(o);
- return o;
-}
-
-// MUNDO EXTERIOR
-const grass=mat(0x718e5e);
-const road=mat(0x343a39);
-const pavement=mat(0xc9c2ad);
-const brown=mat(0x63472f);
-const leaves=mat(0x174b2c);
-const glass=mat(0x91b8c2);
-
-const floor=new THREE.Mesh(new THREE.PlaneGeometry(420,420),grass);
-floor.rotation.x=-Math.PI/2;
-floor.position.y=-.1;
-world.add(floor);
-
-box(world,18,.12,300,0,0,0,road);
-box(world,2.5,.14,300,-10,.01,0,pavement);
-box(world,2.5,.14,300,10,.01,0,pavement);
-box(world,250,.12,14,0,0,-55,road);
-
-for(let z=-140;z<150;z+=12){
- box(world,.15,.025,4,0,.08,z,mat(0xe8dfb7));
-}
-
-function tree(x,z){
- cylinder(world,.4,.5,3,x,1.5,z,brown);
- const crown=new THREE.Mesh(new THREE.SphereGeometry(1.8,12,10),leaves);
- crown.position.set(x,4,z);
- world.add(crown);
-}
-for(let z=-130;z<140;z+=18){
- tree(-14,z);
- tree(14,z);
- tree(-35,z);
- tree(35,z);
-}
-
-const houseColors=[0xd8c69f,0xe0d4bd,0xc88f78,0xd5d0b8];
-function house(x,z,color){
- box(world,12,4.5,11,x,2.25,z,mat(color));
- box(world,12.5,.4,11.5,x,4.7,z,mat(0x805a43));
- box(world,2,2.5,.15,x,1.25,z-5.6,brown);
- box(world,1.7,1.4,.15,x-3,2.8,z-5.6,glass);
- box(world,1.7,1.4,.15,x+3,2.8,z-5.6,glass);
-}
-house(-27,-45,houseColors[0]);
-house(27,-45,houseColors[1]);
-house(-27,30,houseColors[2]);
-house(27,30,houseColors[3]);
-
-// PLAZA
-box(world,42,.2,35,-85,.02,-55,mat(0xc8bda5));
-cylinder(world,4,4,.4,-85,.35,-55,mat(0xa5ad94));
-cylinder(world,.25,.35,3,-85,1.8,-55,brown);
-cylinder(world,2.7,2.7,.3,-85,3.4,-55,mat(0x8b4937));
-box(world,12,10,10,-85,5,-85,mat(0xe0d6c5));
-box(world,2.5,5,.3,-85,2.5,-79.8,brown);
-
-// PERSONAJE
-const player=new THREE.Group();
-world.add(player);
-const body=new THREE.Mesh(new THREE.CapsuleGeometry(.55,1,4,8),mat(0x234a91));
-body.position.y=1.1;
-player.add(body);
-const head=new THREE.Mesh(new THREE.SphereGeometry(.42,14,12),mat(0xb9855d));
-head.position.y=2.2;
-player.add(head);
-player.position.set(0,0,12);
-
-// CAMIONETA
-const car=new THREE.Group();
-world.add(car);
-box(car,3.2,.85,5.7,0,.95,0,mat(0x9e4434));
-box(car,2.7,1.15,2.3,0,1.85,-.7,glass);
-for(const x of [-1.65,1.65]){
- for(const z of [-1.8,1.8]){
-  const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.28,16),mat(0x171a1a));
-  wheel.rotation.z=Math.PI/2;
-  wheel.position.set(x,.55,z);
-  car.add(wheel);
- }
-}
-car.position.set(3,0,8);
-
-// CASA EXPLORABLE: EXTERIOR
-const targetHouse=new THREE.Group();
-world.add(targetHouse);
-targetHouse.position.set(25,0,-10);
-box(targetHouse,14,5,12,0,2.5,0,mat(0xd6c4a5));
-box(targetHouse,14.5,.4,12.5,0,5.2,0,mat(0x875342));
-box(targetHouse,2,2.8,.2,0,1.4,6.1,brown);
-box(targetHouse,2,1.5,.2,-4,3,6.1,glass);
-box(targetHouse,2,1.5,.2,4,3,6.1,glass);
-
-// INTERIOR DE LA CASA
-const floorMat=mat(0xc9a77e);
-const wallMat=mat(0xe8ddc9);
-const wood=mat(0x80543a);
-const sofaMat=mat(0x526e7a);
-const pillow=mat(0xd8c7a7);
-const white=mat(0xf0eadf);
-
-box(interior,14,.3,12,0,0,0,floorMat);
-box(interior,14,5,.3,0,2.5,-6,wallMat);
-box(interior,.3,5,12,-7,2.5,0,wallMat);
-box(interior,.3,5,12,7,2.5,0,wallMat);
-box(interior,14,5,.3,0,2.5,6,wallMat);
-
-// Puerta abierta en pared frontal
-box(interior,3,5,.3,-4,2.5,6,wallMat);
-box(interior,7,5,.3,3.5,2.5,6,wallMat);
-
-// Sala: sofá y mesa
-box(interior,4,.8,1.4,-3,.8,-3,sofaMat);
-box(interior,4,.35,1.4,-3,1.35,-3,sofaMat);
-box(interior,.35,1.3,1.4,-5.1,1.1,-3,sofaMat);
-box(interior,.35,1.3,1.4,-.9,1.1,-3,sofaMat);
-box(interior,2,.35,1.2,-3,.65,-.5,wood);
-box(interior,.15,.6,.15,-3.8,.3,-.8,wood);
-box(interior,.15,.6,.15,-2.2,.3,-.8,wood);
-
-// Cocina
-box(interior,4,1,1,4,.65,-4,white);
-box(interior,4,.2,1,4,1.25,-4,wood);
-box(interior,1.2,2,1,5.5,1,-4.8,mat(0x777e82));
-box(interior,1.2,.15,1,5.5,2.05,-4.8,white);
-
-// Dormitorio y cama
-box(interior,4,.6,5,3,.45,2,wood);
-box(interior,3.8,.25,4.8,3,.85,2,white);
-box(interior,3.8,.3,1.3,3,1,3.6,mat(0x7891a8));
-box(interior,1,.2,.7,1.7,1.1,3.5,pillow);
-box(interior,1,.2,.7,4.2,1.1,3.5,pillow);
-
-// Armario
-box(interior,2.2,3,1,5.5,1.5,1,wood);
-box(interior,.08,2.5,.08,5.5,1.5,.45,mat(0xbca27c));
-
-// Lámpara
-cylinder(interior,.08,.08,1,0,4.2,0,wood);
-cylinder(interior,.8,.8,.25,0,3.6,0,mat(0xe9d9a3));
-
-// CONTROLES
 let inside=false;
-let driving=false;
+let money=500;
+let hunger=75;
 let running=false;
-let moveX=0,moveY=0,joyActive=false;
-let joyCenter={x:0,y:0};
-let keys={};
+let messageTimer;
 
-const prompt=document.getElementById('prompt');
-const toast=document.getElementById('toast');
-const objective=document.getElementById('objective');
-const stick=document.getElementById('stick');
-let toastTimer;
+function say(t){
+ const el=document.getElementById('message');
+ el.textContent=t;el.style.display='block';
+ clearTimeout(messageTimer);
+ messageTimer=setTimeout(()=>el.style.display='none',2500);
+}
+function updateHud(){
+ document.getElementById('money').textContent=money;
+ document.getElementById('food').textContent=hunger;
+}
+function dist(a,b){
+ return Math.hypot(a.position.x-b.position.x,a.position.z-b.position.z);
+}
 
-function notify(message){
- toast.textContent=message;
- toast.style.display='block';
- clearTimeout(toastTimer);
- toastTimer=setTimeout(()=>toast.style.display='none',2000);
-}
-function dist(a,b){return a.position.distanceTo(b.position)}
+// Cámara orbital: giro libre y zoom
+let yaw=0;
+let pitch=0.32;
+let camDistance=9;
+let drag=null;
+let lastPinch=0;
 
-function enterHouse(){
- inside=true;
- world.visible=false;
- interior.visible=true;
- player.position.set(0,0,2);
- player.rotation.y=Math.PI;
- player.visible=true;
- objective.textContent='Dentro de tu casa · explora las habitaciones';
- notify('¡Bienvenido a tu casa!');
-}
-function leaveHouse(){
- inside=false;
- interior.visible=false;
- world.visible=true;
- player.position.set(25,0,-18);
- player.rotation.y=0;
- objective.textContent='Explora el barrio de Ruiz';
- notify('Saliste de tu casa');
-}
-function interact(){
- if(inside){leaveHouse();return}
- if(driving){
-  driving=false;
-  player.visible=true;
-  player.position.copy(car.position);
-  player.position.x+=3;
-  notify('Bajaste de la camioneta');
-  return;
- }
- if(dist(player,targetHouse)<10){
-  enterHouse();
-  return;
- }
- if(dist(player,car)<5){
-  driving=true;
-  player.visible=false;
-  notify('Subiste a la camioneta');
-  return;
- }
- if(Math.abs(player.position.x+85)<18&&Math.abs(player.position.z+55)<18){
-  notify('Llegaste a la plaza del pueblo');
-  return;
- }
- notify('Acércate a una casa o vehículo');
-}
-document.getElementById('action').addEventListener('click',interact);
+renderer.domElement.style.touchAction='none';
 
-const joy=document.getElementById('joy');
-joy.addEventListener('pointerdown',e=>{
- joyActive=true;
- joy.setPointerCapture(e.pointerId);
- const r=joy.getBoundingClientRect();
- joyCenter={x:r.left+r.width/2,y:r.top+r.height/2};
- setJoy(e);
+renderer.domElement.addEventListener('pointerdown',e=>{
+ if(e.clientX<innerWidth*0.38 && e.pointerType==='touch')return;
+ drag={x:e.clientX,y:e.clientY,id:e.pointerId};
+ renderer.domElement.setPointerCapture(e.pointerId);
 });
-joy.addEventListener('pointermove',e=>{if(joyActive)setJoy(e)});
-function setJoy(e){
- let dx=e.clientX-joyCenter.x;
- let dy=e.clientY-joyCenter.y;
- const len=Math.hypot(dx,dy);
+renderer.domElement.addEventListener('pointermove',e=>{
+ if(!drag||drag.id!==e.pointerId)return;
+ const dx=e.clientX-drag.x;
+ const dy=e.clientY-drag.y;
+ yaw-=dx*0.006;
+ pitch=Math.max(-0.05,Math.min(1.15,pitch+dy*0.004));
+ drag.x=e.clientX;drag.y=e.clientY;
+});
+function stopDrag(){drag=null;}
+renderer.domElement.addEventListener('pointerup',stopDrag);
+renderer.domElement.addEventListener('pointercancel',stopDrag);
+renderer.domElement.addEventListener('wheel',e=>{
+ camDistance=Math.max(4,Math.min(18,camDistance+e.deltaY*0.01));
+},{passive:true});
+
+let touchStartDistance=0;
+renderer.domElement.addEventListener('touchstart',e=>{
+ if(e.touches.length===2){
+  const a=e.touches[0],b=e.touches[1];
+  touchStartDistance=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
+ }
+},{passive:true});
+renderer.domElement.addEventListener('touchmove',e=>{
+ if(e.touches.length===2){
+  const a=e.touches[0],b=e.touches[1];
+  const d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
+  if(touchStartDistance){
+   camDistance=Math.max(4,Math.min(18,camDistance+(touchStartDistance-d)*0.025));
+  }
+  touchStartDistance=d;
+ }
+},{passive:true});
+renderer.domElement.addEventListener('touchend',()=>touchStartDistance=0);
+
+// Joystick
+const joystick=document.getElementById('joystick');
+const stick=document.getElementById('stick');
+let joy={x:0,y:0};
+let joyActive=false;
+function joystickMove(e){
+ const r=joystick.getBoundingClientRect();
+ const cx=r.left+r.width/2,cy=r.top+r.height/2;
+ let dx=e.clientX-cx,dy=e.clientY-cy;
  const max=42;
- if(len>max){dx=dx/len*max;dy=dy/len*max}
- moveX=dx/max;moveY=dy/max;
- stick.style.transform='translate('+dx+'px,'+dy+'px)';
+ const len=Math.hypot(dx,dy);
+ if(len>max){dx=dx/len*max;dy=dy/len*max;}
+ joy.x=dx/max;joy.y=dy/max;
+ stick.style.left=(36+dx)+'px';
+ stick.style.top=(36+dy)+'px';
 }
-function stopJoy(){
- joyActive=false;moveX=0;moveY=0;
- stick.style.transform='translate(0,0)';
+joystick.addEventListener('pointerdown',e=>{
+ joyActive=true;joystick.setPointerCapture(e.pointerId);joystickMove(e);
+});
+joystick.addEventListener('pointermove',e=>{if(joyActive)joystickMove(e);});
+function resetJoy(){
+ joyActive=false;joy.x=0;joy.y=0;
+ stick.style.left='36px';stick.style.top='36px';
 }
-joy.addEventListener('pointerup',stopJoy);
-joy.addEventListener('pointercancel',stopJoy);
+joystick.addEventListener('pointerup',resetJoy);
+joystick.addEventListener('pointercancel',resetJoy);
 
 document.getElementById('run').addEventListener('pointerdown',()=>running=true);
 document.getElementById('run').addEventListener('pointerup',()=>running=false);
-document.getElementById('run').addEventListener('pointercancel',()=>running=false);
-addEventListener('keydown',e=>{
- keys[e.key.toLowerCase()]=true;
+document.getElementById('run').addEventListener('pointerleave',()=>running=false);
+
+// Interacción
+function interact(){
+ if(inside){
+  inside=false;
+  interior.visible=false;
+  world.visible=true;
+  player.position.set(25,0,-18);
+  say('Saliste de tu casa.');
+  return;
+ }
+ if(dist(player,targetHouse)<12){
+  inside=true;
+  world.visible=false;
+  interior.visible=true;
+  player.position.set(0,0,2);
+  say('Entraste a la casa. ¡Explora!');
+  return;
+ }
+ if(dist(player,shop)<13){
+  if(money>=25){
+   money-=25;
+   hunger=Math.min(100,hunger+30);
+   updateHud();
+   say('Compraste comida por $25 MXN. Recuperaste hambre.');
+  }else{
+   say('No tienes suficiente dinero.');
+  }
+  return;
+ }
+ if(dist(player,car)<5){
+  say('Vehículo: sistema de conducción en desarrollo.');
+  return;
+ }
+ say('Acércate a una casa o a la tienda para interactuar.');
+}
+document.getElementById('interact').addEventListener('click',interact);
+window.addEventListener('keydown',e=>{
  if(e.key.toLowerCase()==='e')interact();
  if(e.key==='Shift')running=true;
 });
-addEventListener('keyup',e=>{
- keys[e.key.toLowerCase()]=false;
- if(e.key==='Shift')running=false;
-});
+window.addEventListener('keyup',e=>{if(e.key==='Shift')running=false;});
 
-// CÁMARA Y MOVIMIENTO
-let last=performance.now();
-function animate(now){
+const clock=new THREE.Clock();
+const forward=new THREE.Vector3();
+const right=new THREE.Vector3();
+const desired=new THREE.Vector3();
+
+function animate(){
  requestAnimationFrame(animate);
- const dt=Math.min((now-last)/1000,.04);
- last=now;
+ const dt=Math.min(clock.getDelta(),0.04);
 
- let ix=moveX+(keys.d?1:0)-(keys.a?1:0);
- let iz=moveY+(keys.s?1:0)-(keys.w?1:0);
- const len=Math.hypot(ix,iz);
- if(len>1){ix/=len;iz/=len}
- const speed=running?11:6.5;
+ // Movimiento relativo a la dirección de cámara
+ forward.set(-Math.sin(yaw),0,-Math.cos(yaw));
+ right.set(Math.cos(yaw),0,-Math.sin(yaw));
+ desired.set(0,0,0);
+ desired.addScaledVector(forward,-joy.y);
+ desired.addScaledVector(right,joy.x);
+ if(desired.length()>1)desired.normalize();
 
- if(inside){
-  player.position.x+=ix*speed*dt;
-  player.position.z+=iz*speed*dt;
-  player.position.x=THREE.MathUtils.clamp(player.position.x,-5.7,5.7);
-  player.position.z=THREE.MathUtils.clamp(player.position.z,-4.8,4.8);
-  if(len>.1)player.rotation.y=Math.atan2(ix,iz);
-  camera.position.lerp(new THREE.Vector3(player.position.x,player.position.y+5,player.position.z+9),.1);
-  camera.lookAt(player.position.x,1.2,player.position.z-1);
-  objective.textContent='Dentro de tu casa · pulsa INTERACTUAR para salir';
- }else if(driving){
-  car.position.x+=ix*speed*dt;
-  car.position.z+=iz*speed*dt;
-  if(len>.1)car.rotation.y=Math.atan2(ix,iz);
-  camera.position.lerp(new THREE.Vector3(car.position.x,7,car.position.z+12),.1);
-  camera.lookAt(car.position.x,1,car.position.z-3);
-  objective.textContent='Conduciendo · pulsa INTERACTUAR para bajar';
- }else{
-  player.position.x+=ix*speed*dt;
-  player.position.z+=iz*speed*dt;
-  if(len>.1)player.rotation.y=Math.atan2(ix,iz);
-  camera.position.lerp(new THREE.Vector3(player.position.x,5.5,player.position.z+10),.1);
-  camera.lookAt(player.position.x,1.2,player.position.z-2);
-  objective.textContent='Busca la casa con techo rojo para entrar';
+ const speed=running?9:5;
+ player.position.addScaledVector(desired,speed*dt);
+ if(desired.length()>0.05){
+  player.rotation.y=Math.atan2(desired.x,desired.z);
  }
 
- if(!inside&&!driving){
-  if(dist(player,targetHouse)<10){
-   prompt.style.display='block';
-   prompt.textContent='Pulsa INTERACTUAR para entrar a la casa';
-  }else if(dist(player,car)<5){
-   prompt.style.display='block';
-   prompt.textContent='Pulsa INTERACTUAR para subir al vehículo';
-  }else prompt.style.display='none';
- }else{
-  prompt.style.display='block';
-  prompt.textContent=inside?'Pulsa INTERACTUAR para salir':'Pulsa INTERACTUAR para bajar';
- }
+ // Cámara sigue al jugador y gira libremente
+ const target=new THREE.Vector3(player.position.x,player.position.y+1.4,player.position.z);
+ const horizontal=Math.cos(pitch)*camDistance;
+ camera.position.set(
+  target.x+Math.sin(yaw)*horizontal,
+  target.y+Math.sin(pitch)*camDistance,
+  target.z+Math.cos(yaw)*horizontal
+ );
+ camera.lookAt(target);
 
  renderer.render(scene,camera);
 }
-camera.position.set(0,6,25);
-camera.lookAt(0,1,10);
-requestAnimationFrame(animate);
+animate();
 
-addEventListener('resize',()=>{
+window.addEventListener('resize',()=>{
  camera.aspect=innerWidth/innerHeight;
  camera.updateProjectionMatrix();
  renderer.setSize(innerWidth,innerHeight);
 });
+updateHud();
+say('RUIZ LIFE 0.8: cámara libre y tienda disponibles.');
 </script>
 </body>
-</html>`;
-
-    return new Response(html, {
-      headers: {
-        "content-type": "text/html;charset=UTF-8",
-        "cache-control": "no-store"
-      }
+</html>`, {
+      headers: { "content-type": "text/html;charset=UTF-8" }
     });
   }
 };

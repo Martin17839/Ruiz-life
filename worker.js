@@ -6,25 +6,26 @@
 
 
 
+
 export default {
  async fetch(request, env) {
- return new Response(`<!DOCTYPE html>
+  return new Response(`<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>RUIZ LIFE 1.1</title>
+<title>RUIZ LIFE 1.2</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;overflow:hidden;background:#87b9d9;font-family:Arial;color:white}
 canvas{display:block;touch-action:none}
-#hud,#help{position:absolute;top:10px;background:#102333dd;padding:10px 12px;border-radius:13px;pointer-events:none;line-height:1.6}
+#hud,#help{position:absolute;top:10px;background:#102333df;padding:10px 12px;border-radius:13px;pointer-events:none;line-height:1.6}
 #hud{left:10px;font-size:12px}
 #help{right:10px;text-align:right;font-size:10px}
 #joystick{position:absolute;left:22px;bottom:28px;width:115px;height:115px;border-radius:50%;background:#ffffff35;border:2px solid #ffffff80;touch-action:none}
 #stick{position:absolute;left:32px;top:32px;width:48px;height:48px;border-radius:50%;background:#ffffffc9}
 #buttons{position:absolute;right:15px;bottom:25px;display:flex;flex-direction:column;gap:8px}
-button{border:0;border-radius:13px;padding:13px 15px;background:#173447ed;color:white;font-size:13px;font-weight:bold}
+button{border:0;border-radius:13px;padding:13px 15px;background:#173447ed;color:white;font-size:12px;font-weight:bold}
 #interact{background:#b82f2f}
 #save{background:#267447}
 #message{position:absolute;top:28%;left:50%;transform:translateX(-50%);background:#102333ee;padding:13px 17px;border-radius:12px;display:none;text-align:center;max-width:85%;font-size:14px}
@@ -33,12 +34,14 @@ button{border:0;border-radius:13px;padding:13px 15px;background:#173447ed;color:
 </head>
 <body>
 <div id="hud">
-<b>RUIZ LIFE 1.1</b><br>
+<b>RUIZ LIFE 1.2</b><br>
 📍 Ruiz, Nayarit<br>
+🕒 <span id="clock">08:00</span><br>
 💵 $<span id="money">500</span> MXN<br>
 🌽 Semillas: <span id="seeds">3</span><br>
 🌾 Cosecha: <span id="harvest">0</span><br>
-🐄 Vacas: <span id="cows">0</span>
+🐄 Vacas: <span id="cows">0</span><br>
+🚙 <span id="vehicleStatus">A pie</span>
 </div>
 <div id="help">Mover: joystick<br>Mirar: arrastra derecha<br>Zoom: pellizca<br>Interactuar: botón rojo</div>
 <div id="joystick"><div id="stick"></div></div>
@@ -53,7 +56,6 @@ button{border:0;border-radius:13px;padding:13px 15px;background:#173447ed;color:
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
-// ESCENA Y RENDERIZADO
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x91c5e8);
 scene.fog=new THREE.Fog(0x91c5e8,100,250);
@@ -66,134 +68,84 @@ renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.15;
+renderer.toneMappingExposure=1.1;
 document.body.appendChild(renderer.domElement);
 
-// ILUMINACIÓN
-scene.add(new THREE.HemisphereLight(0xd9edff,0x64734a,2));
+const ambient=new THREE.HemisphereLight(0xd9edff,0x64734a,1.8);
+scene.add(ambient);
 
-const sun=new THREE.DirectionalLight(0xffedcf,3);
+const sun=new THREE.DirectionalLight(0xffedcf,2.5);
 sun.position.set(-45,75,35);
 sun.castShadow=true;
 sun.shadow.mapSize.set(1024,1024);
-sun.shadow.camera.left=-75;
-sun.shadow.camera.right=75;
-sun.shadow.camera.top=75;
-sun.shadow.camera.bottom=-75;
 scene.add(sun);
 
-// TEXTURAS PROCEDURALES
-function texture(base,detail,kind){
- const c=document.createElement('canvas');
- c.width=256;c.height=256;
- const ctx=c.getContext('2d');
- ctx.fillStyle=base;
- ctx.fillRect(0,0,256,256);
- for(let i=0;i<1800;i++){
-  const x=Math.random()*256,y=Math.random()*256;
-  ctx.globalAlpha=.08+Math.random()*.17;
-  ctx.fillStyle=detail;
-  const s=kind==='road'?Math.random()*2+1:Math.random()*5+1;
-  ctx.fillRect(x,y,s,s);
- }
- ctx.globalAlpha=1;
- const t=new THREE.CanvasTexture(c);
- t.wrapS=t.wrapT=THREE.RepeatWrapping;
- t.repeat.set(4,4);
- t.colorSpace=THREE.SRGBColorSpace;
- return t;
+function mat(color,roughness=.9){
+ return new THREE.MeshStandardMaterial({color,roughness});
 }
-const grassTex=texture('#608b48','#b3c27a','grass');
-const roadTex=texture('#414548','#858585','road');
-const dirtTex=texture('#806044','#c19a6b','dirt');
-const wallTex=texture('#d8c5a7','#fff0d5','wall');
-const roofTex=texture('#873d34','#d68b68','roof');
-const sidewalkTex=texture('#b9b5a9','#eeeecc','wall');
-
-function material(color,tex=null,rough=.9){
- return new THREE.MeshStandardMaterial({
-  color:color,
-  map:tex,
-  roughness:rough
- });
-}
-const mats={
- grass:material(0xffffff,grassTex),
- road:material(0xffffff,roadTex),
- dirt:material(0xffffff,dirtTex),
- wall:material(0xffffff,wallTex),
- roof:material(0xffffff,roofTex),
- sidewalk:material(0xffffff,sidewalkTex),
- window:material(0x70b6ce,null,.3),
- wood:material(0x67432e),
- metal:material(0x42494b,.0,.5),
- leaves:material(0x367c39),
- dark:material(0x252b2d),
- white:material(0xe9e3d5)
+const M={
+ grass:mat(0x638e4d),
+ road:mat(0x414548),
+ sidewalk:mat(0xb9b5aa),
+ wall:mat(0xd9c5a7),
+ roof:mat(0x934238),
+ wood:mat(0x67432e),
+ glass:mat(0x76b8d0,.3),
+ leaves:mat(0x397b3d),
+ dark:mat(0x292d30),
+ white:mat(0xe9e3d5),
+ dirt:mat(0x806044),
+ water:mat(0x55b9db,.25)
 };
 
 const world=new THREE.Group();
 scene.add(world);
 
-function box(parent,x,y,z,w,h,d,mat){
- const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
- m.position.set(x,y,z);
- m.castShadow=true;
- m.receiveShadow=true;
- parent.add(m);
- return m;
+function box(parent,x,y,z,w,h,d,material){
+ const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
+ mesh.position.set(x,y,z);
+ mesh.castShadow=true;
+ mesh.receiveShadow=true;
+ parent.add(mesh);
+ return mesh;
 }
-function sphere(parent,x,y,z,r,mat){
- const m=new THREE.Mesh(new THREE.SphereGeometry(r,12,10),mat);
- m.position.set(x,y,z);
- m.castShadow=true;
- parent.add(m);
- return m;
+function cylinder(parent,x,y,z,r,h,material){
+ const mesh=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,12),material);
+ mesh.position.set(x,y,z);
+ mesh.castShadow=true;
+ parent.add(mesh);
+ return mesh;
+}
+function sphere(parent,x,y,z,r,material){
+ const mesh=new THREE.Mesh(new THREE.SphereGeometry(r,12,10),material);
+ mesh.position.set(x,y,z);
+ mesh.castShadow=true;
+ parent.add(mesh);
+ return mesh;
 }
 
-// TERRENO
-box(world,0,-.7,0,260,1.3,260,mats.grass);
+// TERRENO Y CALLES
+box(world,0,-.7,0,260,1.3,260,M.grass);
+box(world,0,-.01,0,13,.12,190,M.road);
+box(world,0,-.01,0,190,.12,13,M.road);
+box(world,-8,.03,0,3,.2,190,M.sidewalk);
+box(world,8,.03,0,3,.2,190,M.sidewalk);
+box(world,0,.03,-8,190,.2,3,M.sidewalk);
+box(world,0,.03,8,190,.2,3,M.sidewalk);
 
-// CALLES
-box(world,0,-.01,0,13,.12,190,mats.road);
-box(world,0,-.01,0,190,.12,13,mats.road);
-box(world,-8,.03,0,3,.2,190,mats.sidewalk);
-box(world,8,.03,0,3,.2,190,mats.sidewalk);
-box(world,0,.03,-8,190,.2,3,mats.sidewalk);
-box(world,0,.03,8,190,.2,3,mats.sidewalk);
-
-// MARCAS VIALES
 for(let z=-85;z<90;z+=15)
- box(world,0,.07,z,.16,.025,4,mats.white);
+ box(world,0,.07,z,.16,.025,4,M.white);
 for(let x=-85;x<90;x+=15)
- box(world,x,.07,0,4,.025,.16,mats.white);
+ box(world,x,.07,0,4,.025,.16,M.white);
 
-// BANQUETAS Y CAMINOS
-for(let i=-3;i<=3;i++){
- box(world,i*3,.04,13,2.7,.1,7,mats.sidewalk);
-}
-
-// VEGETACIÓN
+// ÁRBOLES
 function tree(x,z){
  const g=new THREE.Group();
  g.position.set(x,0,z);
- const trunk=new THREE.Mesh(
-  new THREE.CylinderGeometry(.2,.45,3,10),
-  mats.wood
- );
- trunk.position.y=1.5;
- trunk.castShadow=true;
- g.add(trunk);
-
- for(const p of [[0,3.6,0],[-.8,3.3,.3],[.8,3.4,-.2],[0,4.2,.2]]){
-  const leaves=new THREE.Mesh(
-   new THREE.SphereGeometry(1.15,10,8),
-   mats.leaves
-  );
-  leaves.position.set(...p);
-  leaves.castShadow=true;
-  g.add(leaves);
- }
+ cylinder(g,0,1.5,0,.3,3,M.wood);
+ sphere(g,0,3.5,0,1.5,M.leaves);
+ sphere(g,-.8,3.2,.2,1.05,M.leaves);
+ sphere(g,.8,3.25,-.2,1.05,M.leaves);
  world.add(g);
 }
 for(const p of [
@@ -202,52 +154,18 @@ for(const p of [
  [-50,40],[30,60],[-30,60],[55,55]
 ])tree(...p);
 
-// PASTO DETALLADO
-const grassMat=material(0x679449);
-for(let i=0;i<180;i++){
- const x=(Math.random()-.5)*170;
- const z=(Math.random()-.5)*170;
- if(Math.abs(x)<12||Math.abs(z)<12)continue;
- const blade=new THREE.Mesh(
-  new THREE.ConeGeometry(.08,.6,4),
-  grassMat
- );
- blade.position.set(x,.25,z);
- world.add(blade);
-}
-
-// CONSTRUCCIONES
+// CASAS
 function house(x,z,color){
  const g=new THREE.Group();
  g.position.set(x,0,z);
-
- const wall=new THREE.MeshStandardMaterial({
-  color:color,
-  map:wallTex,
-  roughness:.95
- });
- box(g,0,2,0,10,4.2,9,wall);
-
- // Techo
- box(g,0,4.35,0,10.8,.55,9.8,mats.roof);
-
- // Puerta
- box(g,0,1.2,4.55,1.6,2.4,.15,mats.wood);
- box(g,.48,1.2,4.66,.12,.12,.05,mats.white);
-
- // Ventanas
+ box(g,0,2,0,10,4,9,mat(color));
+ box(g,0,4.35,0,10.8,.55,9.8,M.roof);
+ box(g,0,1.2,4.55,1.6,2.4,.15,M.wood);
  for(const x2 of [-3,3]){
-  box(g,x2,2.5,4.57,1.8,1.5,.12,mats.window);
-  box(g,x2,2.5,4.66,.09,1.55,.08,mats.white);
-  box(g,x2,2.5,4.66,1.85,.09,.08,mats.white);
+  box(g,x2,2.5,4.57,1.8,1.5,.12,M.glass);
+  box(g,x2,2.5,4.66,.1,1.55,.08,M.white);
+  box(g,x2,2.5,4.66,1.85,.1,.08,M.white);
  }
-
- // Marcos
- box(g,0,3.45,4.62,2,.12,.15,mats.white);
-
- // Escalón
- box(g,0,.15,5.1,2.4,.3,1.1,mats.sidewalk);
-
  world.add(g);
 }
 house(-22,-23,0xe5d0aa);
@@ -257,47 +175,21 @@ house(22,42,0xd7c39f);
 house(43,-35,0xe4d3b2);
 
 // PLAZA
-box(world,0,.08,34,20,.2,16,mats.sidewalk);
-const fountain=new THREE.Mesh(
- new THREE.CylinderGeometry(1.5,1.7,.9,20),
- material(0x9a886e)
-);
-fountain.position.set(0,.7,34);
-world.add(fountain);
-const water=new THREE.Mesh(
- new THREE.CylinderGeometry(1.1,1.1,.12,20),
- material(0x55b9db,null,.2)
-);
-water.position.set(0,1.2,34);
-world.add(water);
+box(world,0,.08,34,20,.2,16,M.sidewalk);
+cylinder(world,0,.65,34,1.5,.9,M.wood);
+cylinder(world,0,1.2,34,1.1,.12,M.water);
 
-// BANCAS
-for(const x of [-7,7]){
- box(world,x,.7,34,3,.18,.6,mats.wood);
- box(world,x,.4,34,2.5,.6,.18,mats.wood);
-}
-
-// FAROLAS
+// FAROLAS CON LUZ
+const lamps=[];
 function lamp(x,z){
- cylinder(world,x,2.2,z,.09,4.4,mats.dark);
- const head=new THREE.Mesh(
-  new THREE.SphereGeometry(.3,10,8),
-  new THREE.MeshStandardMaterial({
-   color:0xffe7ad,
-   emissive:0xffcf77,
-   emissiveIntensity:.4
-  })
- );
- head.position.set(x,4.5,z);
- world.add(head);
+ cylinder(world,x,2.2,z,.09,4.4,M.dark);
+ sphere(world,x,4.5,z,.3,mat(0xffe4a3));
+ const light=new THREE.PointLight(0xffd38a,0,13,2);
+ light.position.set(x,4.5,z);
+ world.add(light);
+ lamps.push(light);
 }
-function cylinder(parent,x,y,z,r,h,mat){
- const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,10),mat);
- m.position.set(x,y,z);
- parent.add(m);
- return m;
-}
-for(const z of [-35,-10,15,40,65]){
+for(let z=-35;z<70;z+=25){
  lamp(-10,z);
  lamp(10,z);
 }
@@ -305,133 +197,145 @@ for(const z of [-35,-10,15,40,65]){
 // TIENDA
 const shop=new THREE.Group();
 shop.position.set(-25,0,5);
-box(shop,0,2,0,11,4,9,mats.wall);
-box(shop,0,4.2,0,12,.6,10,mats.roof);
-box(shop,0,1.5,4.6,6,1.8,.12,mats.window);
-box(shop,0,3.3,4.65,6,.55,.15,mats.white);
-box(shop,0,3.3,4.75,4,.3,.05,mats.leaves);
+box(shop,0,2,0,11,4,9,M.wall);
+box(shop,0,4.2,0,12,.6,10,M.roof);
+box(shop,0,1.5,4.6,6,1.8,.12,M.glass);
+box(shop,0,3.3,4.65,6,.55,.15,M.white);
+box(shop,0,3.3,4.75,4,.3,.05,M.leaves);
 world.add(shop);
 
 // MERCADO
 const market=new THREE.Group();
 market.position.set(32,0,20);
-box(market,0,1.5,0,10,3,7,mats.wood);
-box(market,0,3.2,0,11,.5,8,mats.roof);
-box(market,0,1,3.6,8,1,.2,mats.wood);
+box(market,0,1.5,0,10,3,7,M.wood);
+box(market,0,3.2,0,11,.5,8,M.roof);
+box(market,0,1,3.6,8,1,.2,M.wood);
 world.add(market);
 
-// CAMPOS
+// CULTIVOS
 const farm=new THREE.Group();
 scene.add(farm);
 const plots=[];
 for(let i=0;i<3;i++){
- const plot=new THREE.Group();
- plot.position.set(38+i*6,0,-20);
- box(plot,0,.1,0,5,.2,5,mats.dirt);
- farm.add(plot);
- plots.push({object:plot,plantedAt:0});
+ const p=new THREE.Group();
+ p.position.set(38+i*6,0,-20);
+ box(p,0,.1,0,5,.2,5,M.dirt);
+ farm.add(p);
+ plots.push({object:p,plantedAt:0,ready:false});
 }
 
 // RANCHO
 const ranch=new THREE.Group();
 ranch.position.set(30,0,-43);
 scene.add(ranch);
-box(ranch,0,.1,0,22,.2,15,mats.grass);
-for(let x=-11;x<=11;x+=22)
- box(ranch,x,1,0,.3,2,15,mats.wood);
-for(let z=-7;z<=7;z+=14)
- box(ranch,0,1,z,22,2,.3,mats.wood);
+box(ranch,0,.1,0,22,.2,15,M.grass);
+for(let x=-11;x<=11;x+=22)box(ranch,x,1,0,.3,2,15,M.wood);
+for(let z=-7;z<=7;z+=14)box(ranch,0,1,z,22,2,.3,M.wood);
 
-// ANIMALES
 function cow(x,z){
  const g=new THREE.Group();
- box(g,0,1,0,2.1,1.3,1.2,mats.white);
- sphere(g,0,1.5,.8,.48,mats.white);
+ box(g,0,1,0,2.1,1.3,1.2,M.white);
+ sphere(g,0,1.5,.8,.48,M.white);
  for(const x2 of [-.65,.65])
   for(const z2 of [-.35,.35])
-   box(g,x2,.4,z2,.2,.8,.2,mats.wood);
+   box(g,x2,.4,z2,.2,.8,.2,M.wood);
  g.position.set(x,0,z);
  ranch.add(g);
  return g;
 }
 
-// CASA PRINCIPAL
+// CASA PRINCIPAL E INTERIOR
 const targetHouse=new THREE.Group();
 targetHouse.position.set(25,0,-10);
-box(targetHouse,0,2,0,11,4,9,mats.wall);
-box(targetHouse,0,4.3,0,12,.7,10,mats.roof);
-box(targetHouse,0,1.2,4.55,1.8,2.4,.15,mats.wood);
+box(targetHouse,0,2,0,11,4,9,M.wall);
+box(targetHouse,0,4.3,0,12,.7,10,M.roof);
+box(targetHouse,0,1.2,4.55,1.8,2.4,.15,M.wood);
 world.add(targetHouse);
 
-// INTERIOR
 const interior=new THREE.Group();
 scene.add(interior);
-box(interior,0,-.15,0,16,.3,14,mats.dirt);
-box(interior,0,3,-7,16,6,.3,mats.wall);
-box(interior,-8,3,0,.3,6,14,mats.wall);
-box(interior,8,3,0,.3,6,14,mats.wall);
-box(interior,0,5.9,0,16,.3,14,mats.wall);
-box(interior,-3,.8,-3,4,1.6,1.5,mats.window);
-box(interior,2,.6,2,3,1.2,2,mats.wood);
-box(interior,-5,.6,4,3,1.2,2,mats.white);
-box(interior,4,.8,-4,3,1.6,2,mats.wood);
+box(interior,0,-.15,0,16,.3,14,M.dirt);
+box(interior,0,3,-7,16,6,.3,M.wall);
+box(interior,-8,3,0,.3,6,14,M.wall);
+box(interior,8,3,0,.3,6,14,M.wall);
+box(interior,0,5.9,0,16,.3,14,M.wall);
+box(interior,-3,.8,-3,4,1.6,1.5,M.glass);
+box(interior,2,.6,2,3,1.2,2,M.wood);
+box(interior,-5,.6,4,3,1.2,2,M.white);
+box(interior,4,.8,-4,3,1.6,2,M.wood);
 interior.visible=false;
 
 // PERSONAJE
 const player=new THREE.Group();
 scene.add(player);
-cylinder(player,0,.9,0,.42,1.5,material(0x2454a3));
-sphere(player,0,1.95,0,.4,material(0xe5b58e));
-box(player,0,.5,.35,.55,.8,.3,mats.dark);
+const playerBody=cylinder(player,0,.9,0,.42,1.5,mat(0x2454a3));
+sphere(player,0,1.95,0,.4,mat(0xe5b58e));
+box(player,0,.5,.35,.55,.8,.3,M.dark);
 player.position.set(0,0,12);
 
-// VEHÍCULO
+// CAMIONETA
 const car=new THREE.Group();
 car.position.set(9,0,10);
-box(car,0,.8,0,4,1.1,2.2,material(0xb52d25));
-box(car,0,1.55,-.2,2.3,.8,1.8,mats.window);
-for(const x of [-1.4,1.4])
- for(const z of [-.8,.8])
-  cylinder(car,x,.35,z,.42,.3,mats.dark).rotation.z=Math.PI/2;
+box(car,0,.85,0,4,1.1,2.2,mat(0xb52d25));
+box(car,0,1.55,-.2,2.3,.8,1.8,M.glass);
+for(const x of [-1.4,1.4]){
+ for(const z of [-.8,.8]){
+  const wheel=cylinder(car,x,.38,z,.43,.3,M.dark);
+  wheel.rotation.z=Math.PI/2;
+ }
+}
+for(const x of [-1.1,1.1]){
+ box(car,x,1.05,1.12,.35,.22,.08,mat(0xffe7a4));
+ box(car,x,1.05,-1.12,.35,.22,.08,mat(0xb92323));
+}
 world.add(car);
 
-// HABITANTES
+// HABITANTES CON RUTAS
 const npcs=[];
-function npc(x,z,color){
+function makeNPC(x,z,color){
  const g=new THREE.Group();
- cylinder(g,0,.85,0,.4,1.5,material(color));
- sphere(g,0,1.85,0,.36,material(0xe0ae87));
+ cylinder(g,0,.85,0,.4,1.5,mat(color));
+ sphere(g,0,1.85,0,.36,mat(0xe0ae87));
  g.position.set(x,0,z);
  world.add(g);
  npcs.push({
   object:g,
   origin:new THREE.Vector3(x,0,z),
   phase:Math.random()*6.28,
-  speed:.5
+  speed:.5+Math.random()*.3
  });
 }
-npc(-12,20,0x2462a0);
-npc(13,28,0x27854a);
-npc(-15,-12,0xb34a35);
-npc(18,45,0xe0bd36);
-npc(-35,10,0x7149a1);
+makeNPC(-12,20,0x2462a0);
+makeNPC(13,28,0x27854a);
+makeNPC(-15,-12,0xb34a35);
+makeNPC(18,45,0xe0bd36);
+makeNPC(-35,10,0x7149a1);
 
 // ESTADO Y GUARDADO
-const initial={
+const defaults={
  money:500,seeds:3,harvest:0,cows:0,
- plots:[0,0,0],playerX:0,playerZ:12
+ plots:[0,0,0],playerX:0,playerZ:12,
+ carX:9,carZ:10,carRotation:0,gameHour:8
 };
-let state={...initial};
+let state={...defaults};
 try{
  const saved=JSON.parse(localStorage.getItem('ruizLifeSave'));
- if(saved)state={...initial,...saved};
+ if(saved)state={...defaults,...saved};
 }catch(e){}
 
 player.position.set(state.playerX,0,state.playerZ);
-for(let i=0;i<state.cows;i++)
- cow(-6+(i%4)*4,-3+Math.floor(i/4)*4);
+car.position.set(state.carX,0,state.carZ);
+car.rotation.y=state.carRotation;
 
+const cows=[];
+for(let i=0;i<state.cows;i++)cows.push(cow(-6+(i%4)*4,-3+Math.floor(i/4)*4));
+
+let inside=false;
+let driving=false;
+let running=false;
 let messageTimer;
+let gameHour=state.gameHour||8;
+
 function say(t){
  const el=document.getElementById('message');
  el.textContent=t;
@@ -444,21 +348,27 @@ function updateHud(){
  document.getElementById('seeds').textContent=state.seeds;
  document.getElementById('harvest').textContent=state.harvest;
  document.getElementById('cows').textContent=state.cows;
+ document.getElementById('vehicleStatus').textContent=driving?'Conduciendo':'A pie';
 }
 function saveQuiet(){
  state.playerX=player.position.x;
  state.playerZ=player.position.z;
+ state.carX=car.position.x;
+ state.carZ=car.position.z;
+ state.carRotation=car.rotation.y;
+ state.gameHour=gameHour;
  state.plots=plots.map(p=>p.plantedAt);
- try{
-  localStorage.setItem('ruizLifeSave',JSON.stringify(state));
- }catch(e){}
+ try{localStorage.setItem('ruizLifeSave',JSON.stringify(state));}catch(e){}
 }
 function saveGame(){
  saveQuiet();
  say('Partida guardada en este dispositivo.');
 }
+function distance(a,b){
+ return Math.hypot(a.position.x-b.position.x,a.position.z-b.position.z);
+}
 
-// CULTIVOS
+// VISUAL DE CULTIVOS
 function cropVisual(plot){
  const old=plot.object.getObjectByName('crop');
  if(old)plot.object.remove(old);
@@ -467,8 +377,8 @@ function cropVisual(plot){
  group.name='crop';
  const grown=Date.now()-plot.plantedAt>=30000;
  for(let i=0;i<5;i++){
-  cylinder(group,(i-2)*.55,.55,0,.06,.8,material(0x438b37));
-  if(grown)sphere(group,(i-2)*.55,1.1,0,.2,material(0xe0b84c));
+  cylinder(group,(i-2)*.55,.55,0,.06,.8,mat(0x438b37));
+  if(grown)sphere(group,(i-2)*.55,1.1,0,.2,mat(0xe0b84c));
  }
  plot.object.add(group);
 }
@@ -477,12 +387,16 @@ plots.forEach((p,i)=>{
  cropVisual(p);
 });
 
-function distance(a,b){
- return Math.hypot(a.position.x-b.position.x,a.position.z-b.position.z);
-}
-
-let inside=false;
+// INTERACCIONES
 function interact(){
+ if(driving){
+  driving=false;
+  player.visible=true;
+  player.position.copy(car.position).add(new THREE.Vector3(2,0,0));
+  say('Bajaste de la camioneta.');
+  updateHud();
+  return;
+ }
  if(inside){
   inside=false;
   interior.visible=false;
@@ -501,6 +415,13 @@ function interact(){
   interior.visible=true;
   player.position.set(0,0,2);
   say('Entraste a tu casa.');
+  return;
+ }
+ if(distance(player,car)<5){
+  driving=true;
+  player.visible=false;
+  say('¡Subiste a la camioneta! Usa el joystick para conducir.');
+  updateHud();
   return;
  }
  if(distance(player,shop)<14){
@@ -548,7 +469,7 @@ function interact(){
  if(distance(player,ranch)<24){
   if(state.cows===0&&state.money>=200){
    state.money-=200;state.cows++;
-   cow(-6,-3);
+   cows.push(cow(-6,-3));
    say('¡Compraste tu primera vaca!');
   }else if(state.cows===0){
    say('Necesitas $200 para comprar una vaca.');
@@ -557,10 +478,6 @@ function interact(){
    say('Alimentaste a tus vacas.');
   }else say('No tienes dinero para alimento.');
   updateHud();saveQuiet();return;
- }
- if(distance(player,car)<5){
-  say('Conducción de vehículos próximamente.');
-  return;
  }
  say('Acércate a un lugar para interactuar.');
 }
@@ -626,28 +543,62 @@ function resetJoy(){
 joystick.addEventListener('pointerup',resetJoy);
 joystick.addEventListener('pointercancel',resetJoy);
 
-let running=false;
-const run=document.getElementById('run');
-run.addEventListener('pointerdown',()=>running=true);
-run.addEventListener('pointerup',()=>running=false);
-run.addEventListener('pointerleave',()=>running=false);
-run.addEventListener('pointercancel',()=>running=false);
+const runButton=document.getElementById('run');
+runButton.addEventListener('pointerdown',()=>running=true);
+runButton.addEventListener('pointerup',()=>running=false);
+runButton.addEventListener('pointerleave',()=>running=false);
+runButton.addEventListener('pointercancel',()=>running=false);
 
+// CICLO DÍA Y NOCHE
+function updateDayNight(dt){
+ gameHour=(gameHour+dt*.035)%24;
+ const daylight=Math.max(0,Math.sin((gameHour-6)/12*Math.PI));
+ const night=1-daylight;
+ sun.intensity=.12+daylight*2.3;
+ sun.position.set(
+  Math.cos(gameHour/24*Math.PI*2)*65,
+  15+daylight*65,
+  Math.sin(gameHour/24*Math.PI*2)*65
+ );
+ ambient.intensity=.3+daylight*1.5;
+ const sky=new THREE.Color();
+ sky.setRGB(
+  .025+daylight*.52,
+  .045+daylight*.65,
+  .12+daylight*.72
+ );
+ scene.background.copy(sky);
+ scene.fog.color.copy(sky);
+ scene.fog.near=100;
+ scene.fog.far=250;
+ for(const light of lamps)light.intensity=night>.55?1.8:0;
+ const hh=Math.floor(gameHour);
+ const mm=Math.floor((gameHour-hh)*60);
+ document.getElementById('clock').textContent=
+  String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');
+}
+
+// TECLADO
 window.addEventListener('keydown',e=>{
  if(e.key.toLowerCase()==='e')interact();
  if(e.key==='Shift')running=true;
 });
-window.addEventListener('keyup',e=>{if(e.key==='Shift')running=false});
+window.addEventListener('keyup',e=>{
+ if(e.key==='Shift')running=false;
+});
 
-// BUCLE PRINCIPAL
+// BUCLE
 const clock=new THREE.Clock();
 const forward=new THREE.Vector3();
 const right=new THREE.Vector3();
 const move=new THREE.Vector3();
+const cameraTarget=new THREE.Vector3();
 
 function animate(){
  requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),.04);
+
+ updateDayNight(dt);
 
  for(const n of npcs){
   n.phase+=dt*n.speed;
@@ -669,17 +620,31 @@ function animate(){
  move.addScaledVector(forward,-joy.y);
  move.addScaledVector(right,joy.x);
  if(move.length()>1)move.normalize();
- player.position.addScaledVector(move,(running?9:5)*dt);
- if(move.length()>.05)player.rotation.y=Math.atan2(move.x,move.z);
 
- const target=new THREE.Vector3(player.position.x,player.position.y+1.4,player.position.z);
+ if(driving){
+  const steering=joy.x;
+  const throttle=-joy.y;
+  car.rotation.y-=steering*dt*1.8*Math.max(.25,Math.abs(throttle));
+  const carForward=new THREE.Vector3(
+   -Math.sin(car.rotation.y),0,-Math.cos(car.rotation.y)
+  );
+  car.position.addScaledVector(carForward,throttle*12*dt);
+  cameraTarget.copy(car.position);
+ }else{
+  player.position.addScaledVector(move,(running?9:5)*dt);
+  if(move.length()>.05)player.rotation.y=Math.atan2(move.x,move.z);
+  cameraTarget.copy(player.position);
+ }
+
+ cameraTarget.y+=1.4;
  const h=Math.cos(pitch)*camDistance;
  camera.position.set(
-  target.x+Math.sin(yaw)*h,
-  target.y+Math.sin(pitch)*camDistance,
-  target.z+Math.cos(yaw)*h
+  cameraTarget.x+Math.sin(yaw)*h,
+  cameraTarget.y+Math.sin(pitch)*camDistance,
+  cameraTarget.z+Math.cos(yaw)*h
  );
- camera.lookAt(target);
+ camera.lookAt(cameraTarget);
+
  renderer.render(scene,camera);
 }
 animate();
@@ -691,11 +656,11 @@ window.addEventListener('resize',()=>{
  renderer.setSize(innerWidth,innerHeight);
 });
 updateHud();
-say('RUIZ LIFE 1.1: renovación gráfica.');
+say('RUIZ LIFE 1.2: ¡el pueblo está vivo!');
 </script>
 </body>
 </html>`,{
- headers:{"content-type":"text/html;charset=UTF-8"}
+  headers:{"content-type":"text/html;charset=UTF-8"}
  });
  }
 };
